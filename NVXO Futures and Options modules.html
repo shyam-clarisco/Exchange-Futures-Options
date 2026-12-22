@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NVXO Futures and Options modules</title>
+<meta name="claude:search" content="Feature list for the NVXO exchange with Futures and Options as two separate modules. Tabs switch between timeline, not completed, not started and completed; a menu filters by module; each row expands to show what it is, what exists today, time and how it should work.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eff1f4,#111417);--card:light-dark(#fffffd,#1a1e22);--sel:light-dark(#e9ebef,#252a30);--ink:light-dark(#0b0d0f,#f1f3f5);--mut:light-dark(#5b6168,#a3abb4);--line:light-dark(#dfe2e6,#30363d);--red:light-dark(#b3261e,#ff9d97);--redbg:light-dark(#fde4e2,#4a1f1d);--amb:light-dark(#8a5a00,#ffcf70);--ambbg:light-dark(#fff0cf,#463410);--grn:light-dark(#08704a,#6ff0b5);--grnbg:light-dark(#d9f9e8,#123a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Reddit Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1140px;margin:auto;padding:28px 20px 48px}
+h1{font-size:32px;line-height:1.1;margin:0 0 20px}
+:focus-visible{outline:3px solid #1463ff;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Futures and Options</h1>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-bottom:24px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--sel);border-radius:12px;padding:4px}
+button,select{font:600 16px "Reddit Sans",system-ui,sans-serif;color:var(--ink);min-height:44px;border-radius:10px;cursor:pointer}
+.tabs button{border:0;background:none;color:var(--mut);padding:0 14px}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0003}
+.tabs i,.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.tabs b{font-size:13px;margin-left:8px}
+.side{display:flex;flex-wrap:wrap;gap:8px}
+.side>*{background:var(--card);border:1px solid var(--line);padding:0 14px}
+</style>
+<div class="bar"><div class="tabs" id="tabs"></div><div class="side"><button id="all">Expand all</button><select id="mod" aria-label="Module"><option value="">Both modules</option><option value="F">7A Futures</option><option value="O">7B Options</option></select></div></div>
+<style>
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:22px}
+header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:16px 20px}
+h2{font-size:20px;margin:0;flex:1 1 200px}
+header span{color:var(--mut);font-size:14px}
+header .pill{border-radius:20px;padding:3px 11px;font-weight:700;font-size:13px}
+.n{color:var(--red);background:var(--redbg)}.p{color:var(--amb);background:var(--ambbg)}.c{color:var(--grn);background:var(--grnbg)}.t{color:var(--ink);background:var(--sel)}
+details{border-top:1px solid var(--line)}
+summary{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:12px 20px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover,details[open]{background:var(--sel)}
+summary>span{color:var(--mut);font-weight:600;font-size:15px}
+summary strong{display:block;line-height:1.35}
+summary small{color:var(--mut);font-size:14px;display:block}
+summary em{font-style:normal;font-weight:700;text-align:right}
+.body{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px;padding:12px 20px 26px 92px}
+h3{font-size:14px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.body p{margin:0 0 12px}.body ol{margin:0;padding-left:22px}.body li{margin-bottom:5px}
+.split{display:flex;height:8px;border-radius:5px;overflow:hidden;max-width:420px;margin-bottom:8px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}
+.key i{border-radius:3px}
+.empty{border-top:1px solid var(--line);padding:18px 20px;margin:0;color:var(--mut)}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:640px){.body{grid-template-columns:minmax(0,1fr);padding-left:20px}summary{grid-template-columns:38px minmax(0,1fr) auto;gap:4px 10px;padding-inline:14px}.tabs button{padding:0 10px;font-size:15px}}
+</style>
+<div id="list"></div>
+<footer>Based on the NVXO Timeline Console as of 22 Dec 2026. Feature numbers, estimates and overall dates are unchanged. 7.16 serves both products and is placed under Options.</footer>
+</main><script>{
+const N='Nothing found in the code.';
+// module, status, id, name, days, dates, human estimate, what, today, steps
+const D=[
+['F','c','7.1','USDⓈ-M Perpetual Futures',0,'','','Stablecoin-margined perpetual contracts with no expiry.','',['User transfers USDT/USDC to the futures wallet','Picks a contract, leverage and margin mode','Places an order; PnL is settled in stablecoin','Funding is exchanged every 8 hours','Position is closed or liquidated']],
+['F','c','7.3','Leverage Adjustment (up to 125x)',0,'','','Choose leverage per symbol within the risk limits.','',['User moves the leverage slider',"System checks the position's notional tier",'Initial margin is recalculated']],
+['F','c','7.4','Cross & Isolated Margin Modes',0,'','','Share margin across positions or isolate it.','',['User toggles the mode per symbol (no open positions)','Cross uses the whole wallet as margin','Isolated lets the user add or remove margin manually']],
+['F','c','7.7','Funding Rate',0,'','','Payments between longs and shorts that keep the perpetual price near spot.','',['Premium index is sampled constantly','Funding = premium + interest component, capped','Every 8h (or less) longs pay shorts or the other way','Countdown and history are shown']],
+['F','c','7.8','Mark Price & Index Price',0,'','','Fair price used for PnL and liquidation, so the platform is hard to manipulate.','',['Index = weighted price from several spot exchanges','Mark price = index + decaying basis','Used for unrealized PnL and liquidation triggers']],
+['F','c','7.12','Position TP/SL',0,'','','Attach take-profit and stop-loss to the whole position or part of it.','',['User sets TP/SL prices or ROI%','Conditional orders are linked to the position','Triggering closes the position','Cancelled when the position closes']],
+['F','p','7.2','COIN-M Perpetual & Delivery Futures',1,'15 Jan 2027','8–12','Coin-margined perpetuals and quarterly contracts that settle at expiry.','COIN-M perpetuals built 2026-12-16: coin collateral in a separate COIN-M wallet, USD-priced contracts settled in the coin, funding and liquidation. Quarterly delivery contracts and rollover not built.',['User posts coin collateral (e.g. BTC)','Contracts are priced in USD and settled in the coin','Quarterly contracts settle at the expiry price','Rollover is available before expiry']],
+['F','p','7.9','Liquidation Engine & Insurance Fund',2,'18 – 19 Jan 2027','12–18','Closes under-margined positions; the fund covers losses.','Liquidation runs; no insurance fund.',["Engine checks each position's margin ratio against maintenance",'When breached, open orders are cancelled and the position is taken over','Position is closed in the market','Leftover margin goes to the insurance fund']],
+['F','p','7.11','Futures Order Types',1,'20 Jan 2027','5–8','Limit, Market, Stop, Take-Profit, Trailing, Post-Only, Reduce-Only, Scaled, Close-All.','Limit, market and stop-limit; no trailing, post-only or reduce-only set.',['User picks the order type and flags','Reduce-Only can only lower the position','Scaled splits orders across a price range','Conditional orders use mark or last price as trigger']],
+['O','p','7.15','Options (European Style)',3,'21 – 25 Jan 2027','20–30','Buy or write call and put options on major assets.','Short-term up/down options game only; no European options chain.',['User picks underlying, expiry and strike from the option chain','Mark price and Greeks are shown','Buyers pay the premium; writers post margin','Cash-settled at expiry against the index']],
+['F','n','7.5','One-way & Hedge Position Modes',1,'21 Apr 2027','2–3','Hold long and short on the same symbol at the same time.',N,['User switches to Hedge mode','Orders specify LONG or SHORT position side','PnL and liquidation are tracked per side']],
+['F','n','7.6','Multi-Assets Mode',1,'22 Apr 2027','3–5','Use several assets as cross-margin collateral.',N,['User enables Multi-Assets','Collateral value applies haircuts','PnL is shared across USDⓈ-M contracts']],
+['F','n','7.10','Auto-Deleveraging (ADL)',1,'23 Apr 2027','3–5','Last-resort mechanism if the insurance fund cannot cover a loss.',N,['Traders are ranked by profit and leverage',"ADL light shows each user's queue position",'If needed, the most profitable opposite positions are reduced']],
+['F','n','7.13','Risk Limits / Position Tiers',1,'26 Apr 2027','2–3','Bigger positions need higher maintenance margin and lower leverage.',N,['Admin sets notional brackets per symbol','Each bracket sets max leverage and MMR','Enforced when orders and leverage change']],
+['F','n','7.14','Pre-Market Perpetuals',1,'27 Apr 2027','4–6','Trade perpetuals of tokens before their spot listing.',N,['Contract is listed with an internal price index','Lower leverage and caps apply','Converts to a standard perpetual after the spot listing']],
+['F','n','7.17','Futures Trading Data',1,'28 Apr 2027','3–5','Open interest, long/short ratios, taker volume, basis.',N,['Aggregation jobs compute metrics every 5 minutes','Charts on a Trading Data page','Exposed through the API too']],
+['F','n','7.18','Futures Calculator',1,'29 Apr 2027','1–2','PnL, target price and liquidation price calculator.',N,['User enters entry, leverage, size and side','Calculator uses the tier MMR','Shows PnL, ROI and liquidation price']],
+['F','n','7.19','Futures Leaderboard',1,'30 Apr 2027','2–3','Public ranking of top traders by ROI and PnL.',N,['Traders opt in to share','Daily aggregation ranks by period','Profiles show positions if shared']],
+['O','n','7.16','Options / Futures Block Trade (RFQ)',2,'3 – 4 May 2027','5–8','Large or multi-leg trades by request-for-quote.',N,['User builds a quote request with legs and size','Market makers reply with quotes','User accepts the best one','Trade books to both accounts outside the order book']]];
+const T={t:['Timeline',''],p:['Not completed','#f5a90b'],n:['Not started','#ec5252'],c:['Completed','#4be8a0']};
+const M={F:'7A Futures',O:'7B Options'};
+const R={Fn:'21 Apr – 30 Apr',On:'3 May – 4 May',Fp:'15 Jan – 20 Jan',Op:'21 Jan – 25 Jan',Ft:'15 Jan – 30 Apr',Ot:'21 Jan – 4 May'};
+const S={1:[.5,.3,.2],2:[1.1,.6,.3],3:[1.6,.9,.5]},C=['#1463ff','#7b4fd6','#08804c'],L=['Build','Test','Review & deploy'];
+const $=i=>document.getElementById(i),pl=(n,w)=>n+' '+w+(n==1?'':'s'),esc=s=>s.replace(/&/g,'&amp;');
+let tab='n';
+const pick=(m,t)=>D.filter(d=>(!m||d[0]==m)&&(t=='t'?d[1]!='c':d[1]==t));
+const row=([m,s,id,name,days,dates,est,what,today,steps])=>`<details><summary><span>${id}</span><div><strong>${esc(name)}</strong><small>${M[m].slice(3)}${dates?' · '+dates:''}${tab=='t'?' · '+T[s][0]:''}</small></div><em>${days?pl(days,'day'):'Completed'}</em></summary><div class="body"><div><h3>What it is</h3><p>${what}</p>${today?`<h3>${s=='p'?'Built so far':'On NVXO today'}</h3><p>${today}</p>`:''}${days?`<h3>Time</h3><p>${pl(days,'working day')}. Blueprint estimate for a human team: ${est} days.</p><div class="split">${S[days].map((v,i)=>`<div style="flex:${v};background:${C[i]}"></div>`).join('')}</div><div class="key">${S[days].map((v,i)=>`<span><i style="background:${C[i]}"></i>${esc(L[i])} ${v}d</span>`).join('')}</div>`:''}</div><div><h3>${s=='c'?'How it works':'How it should work'}</h3><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div></div></details>`;
+const draw=()=>{
+ const f=$('mod').value;
+ $('tabs').innerHTML=Object.keys(T).map(k=>`<button data-t="${k}" aria-pressed="${k==tab}">${T[k][1]?`<i style="background:${T[k][1]}"></i>`:''}${T[k][0]}<b>${pick(f,k).length}</b></button>`).join('');
+ $('list').innerHTML=Object.keys(M).filter(m=>!f||m==f).map(m=>{const r=pick(m,tab),d=r.reduce((a,x)=>a+x[4],0),all=D.filter(x=>x[0]==m).length;
+  return `<section><header><h2>${M[m]}</h2><span class="pill ${tab}">${pl(r.length,'feature')}</span><span>${tab=='c'?`${r.length} of ${all} done, ${Math.round(r.length/all*100)}%`:`${pl(d,'day')} · ${R[m+tab]}`}</span></header>${r.map(row).join('')||'<p class="empty">No completed features yet.</p>'}</section>`}).join('');
+ $('all').textContent='Expand all'};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw();document.querySelector(`[data-t=${tab}]`).focus()}};
+$('mod').onchange=draw;
+$('all').onclick=()=>{const o=$('all').textContent=='Expand all';document.querySelectorAll('details').forEach(d=>d.open=o);$('all').textContent=o?'Collapse all':'Expand all'};
+draw();
+}</script></body></html>
